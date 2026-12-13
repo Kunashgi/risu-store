@@ -25,7 +25,7 @@ Se publica en 2 tandas, sin horario fijo (la tanda 2 puede ser el mismo día o a
 
 Por cada producto:
 
-1. Mira el precio y los grupos que debes marcar.
+1. Mira el precio.
 2. **Enter**: copia el título → pégalo en Facebook.
 3. **Enter**: copia el precio → pégalo.
 4. **Enter**: copia la descripción → pégala.
@@ -42,5 +42,5 @@ Otros comandos:
 - `node publicar.js --historial`: muestra lo publicado cada semana.
 - `node publicar.js --nueva`: rehace las elecciones de esta semana.
 
-Para cambiar textos, precios o grupos, edita `publicaciones/productos.json` y `grupos.json`.
+Para cambiar textos o precios, edita `publicaciones/productos.json`.
 Las fotos van en `imgenes-alter-facebook/<producto>/`.

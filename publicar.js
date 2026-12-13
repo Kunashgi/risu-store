@@ -13,7 +13,7 @@
  *   node publicar.js --nueva      → descarta el plan de esta semana y genera uno nuevo
  *   node publicar.js --prueba     → igual que siempre, pero sin guardar historial (se combina con lo demás)
  *   node publicar.js --historial  → muestra lo usado cada semana
- *   node publicar.js --validar    → revisa productos.json / grupos.json / fotos
+ *   node publicar.js --validar    → revisa productos.json y las fotos
  */
 'use strict';
 
@@ -24,7 +24,6 @@ const { execFileSync, spawn } = require('child_process');
 
 const PUB = path.join(__dirname, 'publicaciones');
 const F_PRODUCTOS = path.join(PUB, 'productos.json');
-const F_GRUPOS = path.join(PUB, 'grupos.json');
 const F_HISTORIAL = path.join(PUB, 'historial.json');
 // --prueba: hace todo igual pero NO guarda el historial y arma las fotos en una carpeta temporal
 const PRUEBA = process.argv.includes('--prueba');
@@ -78,7 +77,6 @@ function cargarDatos() {
     error('publicaciones/productos.json no existe o no tiene la lista "productos".');
     process.exit(1);
   }
-  const grupos = leerJSON(F_GRUPOS, { grupos: {} });
   const carpetaFotos = path.resolve(PUB, datos.carpetaFotos || '../imgenes-alter-facebook');
   return {
     productos: datos.productos,
@@ -86,8 +84,6 @@ function cargarDatos() {
     pie: datos.pieDescripcion || [],
     maxFotos: datos.maxFotosPorPublicacion || 5,
     carpetaFotos,
-    grupos: grupos.grupos || {},
-    maxGrupos: grupos.maxGruposPorPublicacion || 15,
   };
 }
 
@@ -99,22 +95,6 @@ function fotosDe(p, cfg) {
     .readdirSync(dir)
     .filter((f) => EXT_FOTOS.includes(path.extname(f).toLowerCase()))
     .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
-}
-
-// Junta los grupos de todas las etiquetas intercalándolos (uno de cada etiqueta por turno),
-// así cualquier ventana de 15 tiene una mezcla pareja de todas las etiquetas.
-function gruposDe(p, cfg) {
-  const listas = [];
-  const desconocidas = [];
-  for (const tag of p.grupos || []) {
-    if (!cfg.grupos[tag]) desconocidas.push(tag);
-    else listas.push(cfg.grupos[tag]);
-  }
-  const lista = [];
-  const largo = Math.max(0, ...listas.map((l) => l.length));
-  for (let i = 0; i < largo; i++)
-    for (const l of listas) if (i < l.length && !lista.includes(l[i])) lista.push(l[i]);
-  return { lista, desconocidas };
 }
 
 // ---------- tandas ----------
@@ -149,7 +129,7 @@ function distintoDe(opciones, anterior) {
   return azar(resto.length ? resto : opciones);
 }
 
-function planificarProducto(p, cfg, anterior, vecesPublicado) {
+function planificarProducto(p, cfg, anterior) {
   const avisos = [];
   const fotos = fotosDe(p, cfg);
   if (!fotos.length) avisos.push('no tiene fotos');
@@ -183,16 +163,7 @@ function planificarProducto(p, cfg, anterior, vecesPublicado) {
   if (!precios.length) avisos.push('no tiene precio');
   const precio = precios.length ? distintoDe(precios, anterior && anterior.precio) : null;
 
-  // grupos: si son más que el máximo, rota cuáles se marcan cada semana
-  const { lista, desconocidas } = gruposDe(p, cfg);
-  if (desconocidas.length) avisos.push(`etiquetas sin grupos en grupos.json: ${desconocidas.join(', ')}`);
-  let grupos = lista;
-  if (lista.length > cfg.maxGrupos) {
-    const offset = (vecesPublicado * cfg.maxGrupos) % lista.length;
-    grupos = Array.from({ length: cfg.maxGrupos }, (_, j) => lista[(offset + j) % lista.length]);
-  }
-
-  return { nombre: p.nombre || p.id, portada, fotos: resto, titulo, descripcion, precio, grupos, estado: 'pendiente', avisos };
+  return { nombre: p.nombre || p.id, portada, fotos: resto, titulo, descripcion, precio, estado: 'pendiente', avisos };
 }
 
 function crearPlan(cfg, hist, semana) {
@@ -213,8 +184,7 @@ function crearPlan(cfg, hist, semana) {
   for (const { p, t } of conTanda) {
     if (!p.id) { aviso(`Producto sin "id" (${p.nombre || '¿?'}), lo salto.`); continue; }
     const ant = anteriorSemana && anteriorSemana.productos[p.id];
-    const veces = hist.semanas.filter((s) => s.productos[p.id]).length;
-    const pl = planificarProducto(p, cfg, ant, veces);
+    const pl = planificarProducto(p, cfg, ant);
     pl.tanda = t;
     plan.productos[p.id] = pl;
   }
@@ -255,7 +225,7 @@ function generarHoy(plan, cfg) {
     if (!lista.length) fs.writeFileSync(path.join(dir, 'SIN_FOTOS.txt'), 'Este producto no tiene fotos en ' + origen, 'utf8');
     fs.writeFileSync(
       path.join(dir, 'textos.txt'),
-      `TÍTULO:\n${pl.titulo}\n\nPRECIO:\n${pl.precio ?? '(sin precio)'}\n\nDESCRIPCIÓN:\n${textoDescripcion(pl, cfg)}\n\nGRUPOS (${pl.grupos.length}):\n${pl.grupos.map((g) => '- ' + g).join('\n')}\n`,
+      `TÍTULO:\n${pl.titulo}\n\nPRECIO:\n${pl.precio ?? '(sin precio)'}\n\nDESCRIPCIÓN:\n${textoDescripcion(pl, cfg)}\n`,
       'utf8'
     );
   }
@@ -330,11 +300,6 @@ function mostrarProducto(id, pl, n, total) {
   console.log(`Título: ${pl.titulo}`);
   console.log(`Portada: ${pl.portada || c.r('(sin fotos)')}  · ${pl.portada ? pl.fotos.length + 1 : 0} fotos`);
   for (const a of pl.avisos || []) aviso(a);
-}
-
-function mostrarGrupos(pl) {
-  console.log(c.b(`  Grupos a marcar (${pl.grupos.length}):`));
-  pl.grupos.forEach((g) => console.log('    ☐ ' + g));
 }
 
 // ---------- borrar las publicaciones antiguas (lo hace Claude Code con la extensión de Chrome) ----------
@@ -483,13 +448,12 @@ async function modoInteractivo(cfg, forzarNueva, tandaPedida) {
       const id = lista[i];
       const pl = plan.productos[id];
       mostrarProducto(id, pl, i + 1, lista.length);
-      // mismo orden que el formulario de Marketplace: fotos → título → precio → descripción → (Siguiente) grupos
+      // mismo orden que el formulario de Marketplace: fotos → título → precio → descripción
       const pasos = [
         ['abrir carpeta de fotos', () => { abrirCarpeta(carpetaHoy(id, plan)); console.log(c.g('  ✔ Carpeta abierta (arrastra las fotos en orden)')); }],
         ['copiar TÍTULO', () => copiar(pl.titulo) && console.log(c.g('  ✔ Título copiado'))],
         ['copiar PRECIO', () => pl.precio != null ? copiar(pl.precio) && console.log(c.g(`  ✔ Precio copiado (${pl.precio})`)) : aviso('Sin precio')],
         ['copiar DESCRIPCIÓN', () => copiar(textoDescripcion(pl, cfg)) && console.log(c.g('  ✔ Descripción copiada'))],
-        ['ver GRUPOS a marcar', () => mostrarGrupos(pl)],
         ['marcar como PUBLICADO', () => {
           pl.estado = 'publicado';
           pl.publicadoEn = new Date().toISOString();
@@ -544,7 +508,7 @@ function mostrarHistorial() {
     for (const [id, p] of prods) {
       const marca = p.estado === 'publicado' ? c.g('✔') : p.estado === 'saltado' ? c.y('↷') : c.d('·');
       console.log(`  ${marca} ${p.nombre}`);
-      console.log(c.d(`      ${p.precio != null ? pesos(p.precio) : 's/precio'} · portada: ${p.portada || '-'} · ${p.grupos.length} grupos`));
+      console.log(c.d(`      ${p.precio != null ? pesos(p.precio) : 's/precio'} · portada: ${p.portada || '-'}`));
       console.log(c.d(`      "${p.titulo}"`));
     }
   }
@@ -559,7 +523,6 @@ function validar(cfg) {
   if (!fs.existsSync(cfg.carpetaFotos)) E(`No existe la carpeta de fotos: ${cfg.carpetaFotos}`);
   const obligatorias = ['Metro Lo Blanco', 'San Bernardo', '2.900', 'Transferencia'];
   for (const o of obligatorias) if (!cfg.pie.join('\n').includes(o)) W(`pieDescripcion no menciona "${o}"`);
-  for (const [tag, lista] of Object.entries(cfg.grupos)) if (!Array.isArray(lista) || !lista.length) W(`grupos.json: "${tag}" está vacío`);
 
   // tandas
   const enTandas = new Map();
@@ -594,9 +557,6 @@ function validar(cfg) {
     else if (fotos.length < 3) W(`solo ${fotos.length} foto(s); conviene tener 3 o más`);
     for (const f of p.noPortada || []) if (!fotos.includes(f)) W(`noPortada: no existe ${f}`);
 
-    const { lista, desconocidas } = gruposDe(p, cfg);
-    if (!(p.grupos || []).length) W('no tiene grupos');
-    if (desconocidas.length) E(`etiquetas que no están en grupos.json: ${desconocidas.join(', ')}`);
 
     if (p.tier === 'A') {
       if (typeof p.precioBase !== 'number') E('precioBase debe ser un número');
@@ -609,9 +569,8 @@ function validar(cfg) {
       if ((p.descripciones || []).length < 2) E(`descripciones: tiene ${(p.descripciones || []).length}, mínimo 2`);
       if (!p.inactivo && p.id && !enTandas.has(p.id)) W('no está en ninguna tanda (1 / 2)');
       else if (enTandas.has(p.id)) console.log(c.d(`  tanda ${enTandas.get(p.id)}`));
-      if (lista.length > cfg.maxGrupos) console.log(c.d(`  ${lista.length} grupos → se rotan ${cfg.maxGrupos} por semana`));
     }
-    console.log(c.d(`  ${fotos.length} fotos · ${lista.length} grupos`));
+    console.log(c.d(`  ${fotos.length} fotos`));
   }
   console.log('\n' + (errores ? c.r(`${errores} error(es)`) : c.g('Sin errores')) + `, ${avisos} aviso(s).`);
   process.exitCode = errores ? 1 : 0;
