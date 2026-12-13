@@ -2,12 +2,10 @@
   "carpetaFotos": "../imgenes-alter-facebook",
   "maxFotosPorPublicacion": 5,
   "tandas": {
-    "mañana": {
-      "horario": "11:00–13:00",
+    "1": {
       "productos": ["pelota-mikasa-v200w", "cargador-xiaomi-120w", "vaso-starbucks-oso-verde", "tiras-nasales", "kit-teclado-mouse-bt"]
     },
-    "noche": {
-      "horario": "20:00–22:00",
+    "2": {
       "productos": ["pelota-mikasa-vnl", "cargador-xiaomi-67w", "vaso-starbucks-oso-rosa", "vaso-starbucks-snoopy", "mouse-inalambrico"]
     }
   },

@@ -6,10 +6,10 @@
  * Antes de cada tanda imprime (y copia) un prompt para que Claude Code borre las publicaciones
  * antiguas con la extensión de Chrome; el script en sí nunca toca Facebook.
  *
- *   node publicar.js              → modo interactivo: elige la tanda según la hora
- *                                   (antes de las 17:00 = mañana, después = noche)
- *   node publicar.js --manana     → fuerza la tanda de la mañana
- *   node publicar.js --noche      → fuerza la tanda de la noche
+ *   node publicar.js              → modo interactivo: sigue con la primera tanda que tenga pendientes
+ *                                   (la hora no importa: la tanda 2 puede ser el mismo día o al siguiente)
+ *   node publicar.js --1          → fuerza la tanda 1
+ *   node publicar.js --2          → fuerza la tanda 2
  *   node publicar.js --nueva      → descarta el plan de esta semana y genera uno nuevo
  *   node publicar.js --prueba     → igual que siempre, pero sin guardar historial (se combina con lo demás)
  *   node publicar.js --historial  → muestra lo usado cada semana
@@ -118,23 +118,23 @@ function gruposDe(p, cfg) {
 }
 
 // ---------- tandas ----------
-const TANDAS = ['mañana', 'noche'];
-const HORA_CORTE = 17; // antes de esta hora se ofrece la tanda de la mañana
-const tandaNombre = (t) => (t === 'tarde' ? 'noche' : t); // planes antiguos usaban "tarde"
+const TANDAS = ['1', '2'];
+// planes y configuraciones antiguas usaban "mañana" / "tarde" / "noche"
+const ANTIGUAS = { 'mañana': '1', manana: '1', tarde: '2', noche: '2' };
+const tandaNombre = (t) => ANTIGUAS[t] || String(t);
 
 // Devuelve la tanda de un producto según "tandas" en productos.json (null si no está en ninguna)
 function tandaDe(id, cfg) {
-  for (const t of TANDAS) if (((cfg.tandas[t] || {}).productos || []).includes(id)) return t;
+  for (const [t, v] of Object.entries(cfg.tandas)) if (((v || {}).productos || []).includes(id)) return tandaNombre(t);
   return null;
 }
 // Posición del producto dentro de su tanda (para respetar el orden de productos.json)
 function ordenEnTanda(id, cfg) {
-  const t = tandaDe(id, cfg);
-  return t ? cfg.tandas[t].productos.indexOf(id) : Infinity;
-}
-function horarioDe(t, cfg) {
-  const h = (cfg.tandas[t] || {}).horario;
-  return h ? ` (~${h})` : '';
+  for (const v of Object.values(cfg.tandas)) {
+    const k = ((v || {}).productos || []).indexOf(id);
+    if (k >= 0) return k;
+  }
+  return Infinity;
 }
 
 function cargarHistorial() {
@@ -203,12 +203,12 @@ function crearPlan(cfg, hist, semana) {
   const conTanda = A.map((p, i) => {
     let t = p.id && tandaDe(p.id, cfg);
     if (p.id && !t) {
-      t = i < mitad ? 'mañana' : 'noche';
-      aviso(`${p.id} no está en "tandas" de productos.json; lo pongo en la ${t}.`);
+      t = i < mitad ? '1' : '2';
+      aviso(`${p.id} no está en "tandas" de productos.json; lo pongo en la tanda ${t}.`);
     }
     return { p, t };
   });
-  // orden: primero la mañana, luego la noche; dentro de cada una, el orden de productos.json
+  // orden: primero la tanda 1, luego la 2; dentro de cada una, el orden de productos.json
   conTanda.sort((a, b) => TANDAS.indexOf(a.t) - TANDAS.indexOf(b.t) || ordenEnTanda(a.p.id, cfg) - ordenEnTanda(b.p.id, cfg));
   for (const { p, t } of conTanda) {
     if (!p.id) { aviso(`Producto sin "id" (${p.nombre || '¿?'}), lo salto.`); continue; }
@@ -222,12 +222,11 @@ function crearPlan(cfg, hist, semana) {
 }
 
 // ---------- carpeta hoy/ ----------
-// publicaciones/hoy/manana/01_id, publicaciones/hoy/noche/01_id ...
+// publicaciones/hoy/tanda1/01_id, publicaciones/hoy/tanda2/01_id ...
 function carpetaHoy(id, plan) {
   const t = tandaNombre(plan.productos[id].tanda);
   const ids = Object.keys(plan.productos).filter((x) => tandaNombre(plan.productos[x].tanda) === t);
-  const sub = t === 'mañana' ? 'manana' : t;
-  return path.join(HOY, sub, `${String(ids.indexOf(id) + 1).padStart(2, '0')}_${id}`);
+  return path.join(HOY, 'tanda' + t, `${String(ids.indexOf(id) + 1).padStart(2, '0')}_${id}`);
 }
 
 function textoDescripcion(pl, cfg) {
@@ -365,7 +364,7 @@ function promptBorrado(items, tandas) {
     '   Si una no aparece, sáltala (puede que ya la haya borrado).',
     '4. Al terminar, dime cuáles borraste y cuáles no.',
     '',
-    `Publicaciones a borrar (tanda de la ${tandas.join(' y ')}):`,
+    `Publicaciones a borrar (tanda ${tandas.join(' y ')}):`,
     ...lista,
   ].join('\n');
 }
@@ -391,7 +390,24 @@ async function modoInteractivo(cfg, forzarNueva, tandaPedida) {
     plan = null;
     aviso('Descarté el plan de esta semana; genero uno nuevo.');
   }
-  if (!plan || plan.semana !== semana) {
+  // si la semana cambió entre la tanda 1 y la 2 (ej. tanda 1 el domingo, tanda 2 el lunes), ofrecer terminar ese plan
+  let retomarAnterior = false;
+  if (plan && plan.semana !== semana && !forzarNueva && !plan.completada) {
+    const ps = Object.values(plan.productos);
+    const sinSubir = TANDAS.filter((t) => {
+      const de = ps.filter((p) => tandaNombre(p.tanda) === t);
+      return de.length && de.every((p) => p.estado !== 'publicado');
+    });
+    if (sinSubir.length && sinSubir.length < TANDAS.length) {
+      iniciarEntrada(() => process.exit(0));
+      const r = await preguntar(`${c.y(`El plan de la semana ${plan.semana} quedó sin la tanda ${sinSubir.join(' y ')}.`)} [Enter] terminarlo, n = plan nuevo, q = salir: `);
+      if (r === 'q') { rl.close(); return; }
+      retomarAnterior = r !== 'n';
+    }
+  }
+  if (retomarAnterior) {
+    console.log(c.g(`Retomando el plan de la semana ${plan.semana}.`));
+  } else if (!plan || plan.semana !== semana) {
     plan = crearPlan(cfg, hist, semana);
     hist.semanas.push(plan);
     guardarJSON(F_HISTORIAL, hist);
@@ -416,25 +432,26 @@ async function modoInteractivo(cfg, forzarNueva, tandaPedida) {
     return;
   }
 
-  iniciarEntrada(() => {
+  const alSalir = () => {
     guardarJSON(F_HISTORIAL, hist);
     console.log(PRUEBA ? '\nModo prueba: no se guardó nada. Hasta luego.' : '\nGuardado. Hasta luego.');
     process.exit(0);
-  });
+  };
+  if (rl) { rl.removeAllListeners('SIGINT'); rl.on('SIGINT', alSalir); } else iniciarEntrada(alSalir);
 
-  // ¿qué tanda toca? la pedida por flag o, si no, según la hora
-  const tandaHora = new Date().getHours() < HORA_CORTE ? 'mañana' : 'noche';
-  const tanda = tandaPedida || tandaHora;
+  // ¿qué tanda toca? la pedida por flag o, si no, la primera que tenga pendientes (la hora da lo mismo)
+  const tanda = tandaPedida || TANDAS.find((t) => pendientesDe(t).length) || TANDAS[0];
   let tandas = [tanda];
   let salir = false;
-  console.log(c.d(`Tanda: ${tanda}${tandaPedida ? ' (elegida con flag)' : ' (según la hora)'}`));
+  console.log(c.d(`Tanda ${tanda}${tandaPedida ? ' (elegida con flag)' : ''}`));
 
-  // si es de noche y quedó algo pendiente de la mañana, ofrecer hacerlo primero
-  if (tanda === 'noche' && pendientesDe('mañana').length) {
-    const n = pendientesDe('mañana').length;
-    const r = await preguntar(`${c.y(`Quedaron ${n} pendiente(s) de la mañana.`)} [Enter] hacerlos primero, n = solo la noche, q = salir: `);
+  // si se pidió una tanda posterior y quedó algo pendiente de una anterior, ofrecer hacerlo primero
+  const previas = TANDAS.slice(0, TANDAS.indexOf(tanda)).filter((t) => pendientesDe(t).length);
+  if (previas.length) {
+    const n = previas.reduce((a, t) => a + pendientesDe(t).length, 0);
+    const r = await preguntar(`${c.y(`Quedaron ${n} pendiente(s) de la tanda ${previas.join(' y ')}.`)} [Enter] hacerlos primero, n = solo la tanda ${tanda}, q = salir: `);
     if (r === 'q') salir = true;
-    else if (r !== 'n') tandas = ['mañana', 'noche'];
+    else if (r !== 'n') tandas = [...previas, tanda];
   }
 
   // antes de subir: prompt para que Claude Code borre las publicaciones antiguas de lo que toca hoy
@@ -457,10 +474,10 @@ async function modoInteractivo(cfg, forzarNueva, tandaPedida) {
     const lista = pendientesDe(tanda);
     const enTanda = ids.filter((id) => plan.productos[id].tanda === tanda).length;
     if (!lista.length) {
-      console.log(c.g(`\n✔ La tanda de la ${tanda} ya está completa.`));
+      console.log(c.g(`\n✔ La tanda ${tanda} ya está completa.`));
       continue;
     }
-    console.log('\n' + c.b(`════ Tanda de la ${tanda.toUpperCase()}${horarioDe(tanda, cfg)} — faltan ${lista.length} de ${enTanda} ════`));
+    console.log('\n' + c.b(`════ TANDA ${tanda} — faltan ${lista.length} de ${enTanda} ════`));
 
     for (let i = 0; i < lista.length && !salir; i++) {
       const id = lista[i];
@@ -503,10 +520,11 @@ async function modoInteractivo(cfg, forzarNueva, tandaPedida) {
   if (faltan.length) {
     for (const t of TANDAS) {
       const f = pendientesDe(t);
-      if (f.length) console.log(c.y(`Pendientes de la ${t}${horarioDe(t, cfg)}: `) + f.map((id) => plan.productos[id].nombre).join(', '));
+      if (f.length) console.log(c.y(`Pendientes de la tanda ${t}: `) + f.map((id) => plan.productos[id].nombre).join(', '));
     }
-    if (!pendientesDe('mañana').length && pendientesDe('noche').length && tanda === 'mañana')
-      console.log(c.g('✔ Mañana lista.') + c.d(` La noche${horarioDe('noche', cfg)}: "node publicar.js --noche"`));
+    const siguiente = TANDAS.find((t) => pendientesDe(t).length);
+    if (!salir && !tandas.includes(siguiente))
+      console.log(c.g(`✔ Tanda ${tandas.join(' y ')} lista.`) + c.d(` Cuando quieras (hoy o mañana) sigue con la tanda ${siguiente}: "node publicar.js"`));
     else if (!PRUEBA) console.log(c.d('Ejecuta otra vez "node publicar.js" para retomar donde quedaste.'));
   } else {
     console.log(c.g('✔ ¡Grupo A completo esta semana!'));
@@ -545,10 +563,11 @@ function validar(cfg) {
 
   // tandas
   const enTandas = new Map();
-  for (const t of Object.keys(cfg.tandas)) if (!TANDAS.includes(t)) E(`tandas: "${t}" no existe (usa ${TANDAS.join(' / ')})`);
+  for (const t of Object.keys(cfg.tandas)) if (!TANDAS.includes(tandaNombre(t))) E(`tandas: "${t}" no existe (usa ${TANDAS.join(' / ')})`);
   for (const t of TANDAS) {
-    if (!cfg.tandas[t]) { W(`tandas: falta la tanda "${t}"`); continue; }
-    for (const id of cfg.tandas[t].productos || []) {
+    const k = Object.keys(cfg.tandas).find((x) => tandaNombre(x) === t);
+    if (!k) { W(`tandas: falta la tanda "${t}"`); continue; }
+    for (const id of cfg.tandas[k].productos || []) {
       if (enTandas.has(id)) E(`tandas: ${id} está en "${enTandas.get(id)}" y en "${t}"`);
       enTandas.set(id, t);
       const p = cfg.productos.find((x) => x.id === id);
@@ -588,8 +607,8 @@ function validar(cfg) {
         W('alguna variación de precio se aleja más de 5% del precio base');
       if ((p.titulos || []).length < 3) E(`titulos: tiene ${(p.titulos || []).length}, mínimo 3`);
       if ((p.descripciones || []).length < 2) E(`descripciones: tiene ${(p.descripciones || []).length}, mínimo 2`);
-      if (!p.inactivo && p.id && !enTandas.has(p.id)) W('no está en ninguna tanda (mañana / noche)');
-      else if (enTandas.has(p.id)) console.log(c.d(`  tanda: ${enTandas.get(p.id)}`));
+      if (!p.inactivo && p.id && !enTandas.has(p.id)) W('no está en ninguna tanda (1 / 2)');
+      else if (enTandas.has(p.id)) console.log(c.d(`  tanda ${enTandas.get(p.id)}`));
       if (lista.length > cfg.maxGrupos) console.log(c.d(`  ${lista.length} grupos → se rotan ${cfg.maxGrupos} por semana`));
     }
     console.log(c.d(`  ${fotos.length} fotos · ${lista.length} grupos`));
@@ -602,13 +621,14 @@ function validar(cfg) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Uso: node publicar.js [--manana | --noche] [--nueva] [--prueba]  |  --historial  |  --validar');
+    console.log('Uso: node publicar.js [--1 | --2] [--nueva] [--prueba]  |  --historial  |  --validar');
     return;
   }
   if (args.includes('--historial')) return mostrarHistorial();
   const cfg = cargarDatos();
   if (args.includes('--validar')) return validar(cfg);
-  const tanda = args.some((a) => ['--manana', '--mañana'].includes(a)) ? 'mañana' : args.includes('--noche') ? 'noche' : null;
+  const flag = { '--1': '1', '--tanda1': '1', '--2': '2', '--tanda2': '2' };
+  const tanda = args.map((a) => flag[a]).find(Boolean) || null;
   await modoInteractivo(cfg, args.includes('--nueva'), tanda);
 }
 

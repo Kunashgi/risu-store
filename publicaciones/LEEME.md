@@ -6,9 +6,9 @@ Abre una terminal en `F:\catalogo-ventas` y escribe:
 node publicar.js
 ```
 
-Se publica en 2 tandas al día:
+Se publica en 2 tandas, sin horario fijo (la tanda 2 puede ser el mismo día o al siguiente):
 
-| Mañana (~11:00–13:00) | Noche (~20:00–22:00) |
+| Tanda 1 | Tanda 2 |
 |---|---|
 | Pelota Mikasa V200W ORIGINAL | Pelota Mikasa VNL |
 | Cargador Xiaomi 120W | Cargador Xiaomi 67W |
@@ -16,10 +16,11 @@ Se publica en 2 tandas al día:
 | Tiras nasales | Vaso Snoopy |
 | Kit teclado + mouse | Mouse inalámbrico gamer |
 
-- Antes de las 17:00 el script abre la tanda de la **mañana**; después, la de la **noche**.
-- Para elegirla a mano: `node publicar.js --manana` o `node publicar.js --noche`.
-- Si en la noche quedó algo pendiente de la mañana, te pregunta si quieres hacerlo primero.
-- Las fotos quedan en `publicaciones/hoy/manana/` y `publicaciones/hoy/noche/`.
+- El script sigue solo con la primera tanda que tenga pendientes: si la 1 está lista, abre la 2.
+- Para elegirla a mano: `node publicar.js --1` o `node publicar.js --2`.
+- Si pides la 2 y quedó algo pendiente de la 1, te pregunta si quieres hacerlo primero.
+- Si la semana cambia entre una tanda y la otra (ej. tanda 1 el domingo y tanda 2 el lunes), te ofrece terminar el plan anterior.
+- Las fotos quedan en `publicaciones/hoy/tanda1/` y `publicaciones/hoy/tanda2/`.
 - Para cambiar qué producto va en cada tanda, edita `"tandas"` al inicio de `productos.json`.
 
 Por cada producto:
@@ -36,7 +37,7 @@ Por cada producto:
 
 Otros comandos:
 
-- `node publicar.js --prueba`: para ver qué hace sin guardar nada (se puede combinar: `--manana --prueba`).
+- `node publicar.js --prueba`: para ver qué hace sin guardar nada (se puede combinar: `--2 --prueba`).
 - `node publicar.js --validar`: revisa que estén bien los datos y las fotos.
 - `node publicar.js --historial`: muestra lo publicado cada semana.
 - `node publicar.js --nueva`: rehace las elecciones de esta semana.
