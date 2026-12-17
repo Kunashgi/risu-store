@@ -6,7 +6,7 @@ import { whatsappLink } from '../../config';
 import './styles.css';
 
 const ProductCard = ({ product, eager }) => (
-  <article className="product-card">
+  <article className={`product-card${product.soldOut ? ' is-soldout' : ''}`}>
     <div className="product-media">
       <ImageCarousel
         images={product.images || [product.image]}
@@ -14,7 +14,9 @@ const ProductCard = ({ product, eager }) => (
         alt={product.name}
         eager={eager}
       />
-      {product.tag && (
+      {product.soldOut ? (
+        <span className="product-tag tag-soldout">AGOTADO</span>
+      ) : product.tag && (
         <span className={`product-tag ${product.tag === 'ORIGINAL' ? 'tag-original' : 'tag-new'}`}>
           {product.tag === 'ORIGINAL' ? '✔ ORIGINAL' : product.tag}
         </span>
@@ -25,14 +27,18 @@ const ProductCard = ({ product, eager }) => (
         {product.name}
       </Link>
       <div className="product-price">{product.price}</div>
-      <a
-        className="btn-wa"
-        href={whatsappLink(product)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <FaWhatsapp /> Pedir
-      </a>
+      {product.soldOut ? (
+        <span className="btn-wa btn-soldout">Agotado</span>
+      ) : (
+        <a
+          className="btn-wa"
+          href={whatsappLink(product)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <FaWhatsapp /> Pedir
+        </a>
+      )}
     </div>
   </article>
 );

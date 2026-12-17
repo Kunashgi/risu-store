@@ -124,7 +124,8 @@
 }
 
 .tagOriginal,
-.tagNew {
+.tagNew,
+.tagSoldOut {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
@@ -135,6 +136,9 @@
 
 .tagOriginal { background: var(--navy); color: #fff; }
 .tagNew { background: #ffd23f; color: #3a2c00; }
+.tagSoldOut { background: #d62839; color: #fff; }
+.soldOutButton,
+.stickyBar .soldOutButton { background: #ccc !important; color: #555 !important; cursor: default; pointer-events: none; box-shadow: none; }
 
 .title {
   margin: 10px 0 6px;
@@ -243,7 +247,8 @@
   color: var(--ink);
 }
 
-.stickyBar a {
+.stickyBar a,
+.stickyBar .soldOutButton {
   display: inline-flex;
   align-items: center;
   gap: 8px;

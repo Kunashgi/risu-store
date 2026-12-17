@@ -290,6 +290,10 @@
 
 .tag-original { background: var(--navy); color: #fff; }
 .tag-new { background: #ffd23f; color: #3a2c00; }
+.tag-soldout { background: #d62839; color: #fff; }
+.is-soldout .product-media img { filter: grayscale(0.7); opacity: 0.75; }
+.is-soldout .product-price { text-decoration: line-through; color: #999; }
+.btn-wa.btn-soldout { background: #ccc; color: #555; cursor: default; pointer-events: none; }
 
 .product-body {
   display: flex;

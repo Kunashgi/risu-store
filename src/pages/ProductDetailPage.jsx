@@ -74,7 +74,9 @@ const ProductDetailPage = () => {
         </div>
 
         <div className={styles.info}>
-          {product.tag && (
+          {product.soldOut ? (
+            <span className={styles.tagSoldOut}>AGOTADO</span>
+          ) : product.tag && (
             <span className={product.tag === 'ORIGINAL' ? styles.tagOriginal : styles.tagNew}>
               {product.tag === 'ORIGINAL' ? '✔ ORIGINAL' : product.tag}
             </span>
@@ -84,9 +86,13 @@ const ProductDetailPage = () => {
           <p className={styles.price}>{product.price} <small>CLP</small></p>
           <p className={styles.description}>{product.description}</p>
 
-          <a className={styles.waButton} href={whatsappLink(product)} target="_blank" rel="noopener noreferrer">
-            <FaWhatsapp /> Pedir por WhatsApp
-          </a>
+          {product.soldOut ? (
+            <span className={`${styles.waButton} ${styles.soldOutButton}`}>Producto agotado</span>
+          ) : (
+            <a className={styles.waButton} href={whatsappLink(product)} target="_blank" rel="noopener noreferrer">
+              <FaWhatsapp /> Pedir por WhatsApp
+            </a>
+          )}
 
           <ul className={styles.delivery}>
             {DELIVERY_OPTIONS.map((o) => (
@@ -112,9 +118,13 @@ const ProductDetailPage = () => {
           <small>Precio</small>
           <strong>{product.price}</strong>
         </div>
-        <a href={whatsappLink(product)} target="_blank" rel="noopener noreferrer">
-          <FaWhatsapp /> Pedir
-        </a>
+        {product.soldOut ? (
+          <span className={styles.soldOutButton}>Agotado</span>
+        ) : (
+          <a href={whatsappLink(product)} target="_blank" rel="noopener noreferrer">
+            <FaWhatsapp /> Pedir
+          </a>
+        )}
       </div>
     </div>
   );
