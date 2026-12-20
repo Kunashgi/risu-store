@@ -126,7 +126,7 @@ import mikasavnl3 from '../assets/images/products/mikasa-vnl3.jpg';
 import mikasavnl4 from '../assets/images/products/mikasa-vnl4.jpg';
 
 // Productos destacados: se muestran primero en la portada, en este orden.
-export const featuredIds = [26, 35, 37, 16, 34, 36, 17, 13, 12, 15];
+export const featuredIds = [26, 35, 16, 34, 36, 17, 13, 12, 15];
 
 
 export const products = [
@@ -367,6 +367,7 @@ export const products = [
     keywords: "taza regalo",
     name: "Vaso Starbucks Snoopy ORIGINAL edición invierno",
     price: "$20.000",
+    soldOut: true,
     tag: "ORIGINAL",
     description: "Vaso Starbucks Snoopy ORIGINAL, nuevo. Con gorrito naranjo, bufanda tejida verde y bombilla con Woodstock. Un regalo perfecto para fans de Snoopy.",
     categoryId: 4,

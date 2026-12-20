@@ -6,7 +6,7 @@
       "productos": ["pelota-mikasa-v200w", "cargador-xiaomi-120w", "vaso-starbucks-oso-verde", "tiras-nasales", "kit-teclado-mouse-bt"]
     },
     "2": {
-      "productos": ["pelota-mikasa-vnl", "cargador-xiaomi-67w", "vaso-starbucks-oso-rosa", "vaso-starbucks-snoopy", "mouse-inalambrico"]
+      "productos": ["pelota-mikasa-vnl", "cargador-xiaomi-67w", "vaso-starbucks-oso-rosa", "mouse-inalambrico"]
     }
   },
   "pieDescripcion": [
@@ -153,6 +153,7 @@
       "nombre": "Vaso Starbucks Snoopy",
       "carpeta": "vaso-starbucks-snoopy",
       "tier": "A",
+      "inactivo": true,
       "precioBase": 20000,
       "variacionesPrecio": [20000, 19990, 19999, 20002],
       "titulos": [
