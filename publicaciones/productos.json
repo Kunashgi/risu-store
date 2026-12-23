@@ -21,8 +21,8 @@
       "nombre": "Cargador Xiaomi 120W ORIGINAL",
       "carpeta": "cargador-xiaomi-120w",
       "tier": "A",
-      "precioBase": 16000,
-      "variacionesPrecio": [16000, 15999, 15990, 16002],
+      "precioBase": 17500,
+      "variacionesPrecio": [17500, 17499, 17490, 17502],
       "titulos": [
         "Cargador Xiaomi 120W ORIGINAL HyperCharge ⚡ Nuevo en caja",
         "Cargador ORIGINAL Xiaomi 120W carga súper rápida + cable tipo C",
@@ -40,8 +40,8 @@
       "nombre": "Cargador Xiaomi 67W ORIGINAL",
       "carpeta": "cargador-xiaomi-67w",
       "tier": "A",
-      "precioBase": 14000,
-      "variacionesPrecio": [14000, 13999, 13990, 14002],
+      "precioBase": 15500,
+      "variacionesPrecio": [15500, 15499, 15490, 15502],
       "titulos": [
         "Cargador Xiaomi 67W ORIGINAL HyperCharge ⚡ Nuevo en caja",
         "Cargador ORIGINAL Xiaomi 67W carga rápida + cable tipo C",
@@ -173,8 +173,8 @@
       "nombre": "Kit teclado + mouse Bluetooth retroiluminado",
       "carpeta": "kit-teclado-mouse-bt",
       "tier": "A",
-      "precioBase": 18000,
-      "variacionesPrecio": [18000, 17990, 17999, 18002],
+      "precioBase": 19000,
+      "variacionesPrecio": [19000, 18990, 18999, 19002],
       "titulos": [
         "Kit teclado + mouse Bluetooth retroiluminado ⌨️🖱️ Nuevo",
         "Teclado y mouse inalámbrico Bluetooth con luz RGB ✨",
