@@ -183,6 +183,7 @@ export const products = [
     keywords: "celular",
     name: "Cargador carga rápida PARA Samsung 45W",
     price: "$8.500",
+    soldOut: true,
     description: "Cargador carga rápida para celulares Samsung de 45W, Samsung Galaxy S24 S23 Ultra Note 10 Plus",
     categoryId: 1,
     subcategoryId: 102,
