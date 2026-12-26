@@ -49,7 +49,7 @@ const CatalogPage = () => {
         <div className="hero-text">
           <RatingBadge light />
           <h1>Lo que buscas, a buen precio y cerca de ti</h1>
-          <p>Vasos Starbucks, pelotas Mikasa, cargadores Xiaomi y más. Entrega gratis en Metro Lo Blanco.</p>
+          <p>Vasos Starbucks, pelotas Mikasa, cargadores Xiaomi y más. Entrega gratis en Metro Tren Lo Blanco.</p>
           <div className="hero-actions">
             <a href="#destacados" className="btn-primary">Ver destacados</a>
             <a href={whatsappLink()} className="btn-ghost" target="_blank" rel="noopener noreferrer">

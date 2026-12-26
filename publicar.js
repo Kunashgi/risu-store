@@ -521,7 +521,7 @@ function validar(cfg) {
   const W = (m) => { avisos++; aviso(m); };
 
   if (!fs.existsSync(cfg.carpetaFotos)) E(`No existe la carpeta de fotos: ${cfg.carpetaFotos}`);
-  const obligatorias = ['Metro Lo Blanco', 'San Bernardo', '2.900', 'Transferencia'];
+  const obligatorias = ['Metro Tren Lo Blanco', 'San Bernardo', '2.900', 'Transferencia'];
   for (const o of obligatorias) if (!cfg.pie.join('\n').includes(o)) W(`pieDescripcion no menciona "${o}"`);
 
   // tandas

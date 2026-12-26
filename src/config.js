@@ -9,8 +9,8 @@ export const whatsappLink = (product) => {
 };
 
 export const DELIVERY_OPTIONS = [
-  { icon: '🚇', title: 'Metro Lo Blanco', text: 'Entrega GRATIS', detail: 'Lunes a jueves, 14:00–16:00' },
+  { icon: '🚇', title: 'Metro Tren Lo Blanco', text: 'Entrega GRATIS', detail: 'Lunes a jueves, 14:00–16:00' },
   { icon: '🏠', title: 'Retiro San Bernardo', text: 'GRATIS', detail: 'Cualquier día, coordinando horario' },
-  { icon: '📦', title: 'Blue Express', text: '$2.900', detail: 'Envío a domicilio, aprox. 48 h' },
+  { icon: '📦', title: 'Envío a domicilio RM', text: '$2.900', detail: 'GRATIS si compras 2 o más productos. Por Paket, llega al siguiente día hábil' },
   { icon: '💳', title: 'Pago', text: 'Transferencia o efectivo', detail: 'Datos bancarios solo por WhatsApp' },
 ];

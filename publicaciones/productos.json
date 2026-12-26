@@ -3,16 +3,17 @@
   "maxFotosPorPublicacion": 5,
   "tandas": {
     "1": {
-      "productos": ["pelota-mikasa-v200w", "cargador-xiaomi-120w", "vaso-starbucks-oso-verde", "tiras-nasales", "kit-teclado-mouse-bt"]
+      "productos": ["pelota-mikasa-v200w", "cargador-xiaomi-120w", "tiras-nasales", "kit-teclado-mouse-bt"]
     },
     "2": {
-      "productos": ["pelota-mikasa-vnl", "cargador-xiaomi-67w", "vaso-starbucks-oso-rosa", "mouse-inalambrico"]
+      "productos": ["pelota-mikasa-vnl", "cargador-xiaomi-67w", "vaso-starbucks-oso-rosa"]
     }
   },
   "pieDescripcion": [
-    "🚇 Entrega GRATIS en Metro Lo Blanco",
-    "🏠 Retiro GRATIS en San Bernardo",
-    "📦 Envío a domicilio $2.900",
+    "🚇 Entrega GRATIS en Metro Tren Lo Blanco",
+    "📍 Retiro GRATIS en Nacimiento 1379, San Bernardo",
+    "📦 Envío a domicilio en la RM por $2.900 o GRATIS si compras 2 o más productos 🎁",
+    "📅 Entrega al siguiente día hábil (lunes a viernes)",
     "💳 Transferencia o efectivo"
   ],
   "productos": [
@@ -115,6 +116,7 @@
       "nombre": "Vaso Starbucks oso gorro verde",
       "carpeta": "vaso-starbucks-oso-verde",
       "tier": "A",
+      "inactivo": true,
       "precioBase": 15000,
       "variacionesPrecio": [15000, 14999, 14990, 15002],
       "titulos": [
@@ -191,8 +193,9 @@
       "nombre": "Mouse inalámbrico gamer",
       "carpeta": "mouse-inalambrico",
       "tier": "A",
-      "precioBase": 6500,
-      "variacionesPrecio": [6500, 6490, 6499, 6502],
+      "inactivo": true,
+      "precioBase": 10000,
+      "variacionesPrecio": [10000, 9990, 9999, 10002],
       "titulos": [
         "Mouse inalámbrico gamer ergonómico 🖱️ Nuevo",
         "Mouse inalámbrico USB 1600 DPI silencioso 🖱️",

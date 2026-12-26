@@ -1,6 +1,5 @@
 import React from 'react';
 import { FaWhatsapp, FaMoneyBillWave, FaTruck, FaMapMarkerAlt, FaLock} from 'react-icons/fa';
-import blueExpressLogo from '../../assets/images/page/blue-express-logo.png';
 import './AgendarCompraPage.css';
 
 const AgendarCompra = () => {
@@ -23,19 +22,6 @@ const AgendarCompra = () => {
           <FaWhatsapp /> Contactar por WhatsApp
         </a>
 
-          {/* Nueva sección de políticas de envío */}
-          {/* <div className="shipping-policy">
-            <h2><FaBoxes /> Políticas de envío (Coordinar por WhatsApp)</h2>
-            <div className="policy-item">
-              <h3>📦 Envío múltiple:</h3>
-              <p>Si compras más de 1 producto, el costo de envío será único (no tiene costo adicional por productos extras).</p>
-            </div>
-            <div className="policy-item free-shipping">
-              <h3>🚚 Envío gratis:</h3>
-              <p>¡Por compras sobre $21.000 CLP el envío a domicilio es totalmente gratis! (Válido para todas las comunas, Región Metropolitana)</p>
-            </div>
-          </div> */}
-
           <div className="delivery-section">
             <h2><FaTruck /> Opciones de entrega</h2>
 
@@ -45,22 +31,14 @@ const AgendarCompra = () => {
             </div>
 
             <div className="delivery-option free">
-              <h3>🚇 Entrega GRATIS en Metro Lo Blanco</h3>
+              <h3>🚇 Entrega GRATIS en Metro Tren Lo Blanco</h3>
               <p>Lunes a jueves, 14:00–16:00.</p>
             </div>
 
             <div className="delivery-option paid">
-              <h3>📦 Envío a domicilio por Blue Express</h3>
-              <div className="blue-express-container">
-                <p>$2.900. Demora aprox. 48 h desde el despacho.</p>
-                <div className="blue-express-logo-wrapper">
-                  <img
-                    src={blueExpressLogo}
-                    alt="Logo Blue Express"
-                    className="blue-express-logo"
-                  />
-                </div>
-              </div>
+              <h3>📦 Envío a domicilio en la RM por Paket</h3>
+              <p>$2.900, o GRATIS si compras 2 o más productos 🎁</p>
+              <p>Entrega al siguiente día hábil (lunes a viernes).</p>
             </div>
           </div>
         </div>

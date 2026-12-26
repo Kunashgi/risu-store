@@ -203,7 +203,8 @@ export const products = [
         {
     id: 15,
     name: "Mouse inalámbrico gamer, ergonómico",
-    price: "$6.500",
+    price: "$10.000",
+    soldOut: true,
     description: "Mouse inalámbrico funciona por usb, tiene control dpi 1600, 6 botones y es silencioso ",
     categoryId: 1,
     subcategoryId: 102,
@@ -333,7 +334,8 @@ export const products = [
   {
     id: 7,
     name: "Rodamientos Skate ABEC 9",
-    price: "$7.000",
+    price: "$10.000",
+    soldOut: true,
     description: "Rodamientos ABEC 9 para skate",
     categoryId: 2,
     subcategoryId: 201,
@@ -356,6 +358,7 @@ export const products = [
     keywords: "taza regalo oso",
     name: "Vaso Starbucks ORIGINAL oso gorro verde 591 ml",
     price: "$15.000",
+    soldOut: true,
     tag: "ORIGINAL",
     description: "Vaso Starbucks ORIGINAL osito de vidrio con gorrito verde, nuevo. Capacidad 591 ml (20 oz), incluye su bombilla. Ideal para regalo o para tu colección.",
     categoryId: 4,
